@@ -1,24 +1,17 @@
-from pydantic import BaseModel, EmailStr
+from fastapi_users import schemas
 from typing import Optional
-class UserCreate(BaseModel):
+
+class UserCreate(schemas.BaseUserCreate):
     name: str
-    email:EmailStr
-    phone:int
-    password:str
+    phone: int
 
+class UserUpdate(schemas.BaseUserUpdate):
+    name: Optional[str]=None
+    phone: Optional[int]=None
 
-class UserUpdate(BaseModel):
-    name:Optiona[str]=None
-    email:Optional[EmailStr]=None
-    phone:Optional[str]=None
-    password:Optional[str]=None
-
-
-class UserResponse(BaseModel):
-    id: int
+class UserRead(schemas.BaseUser[int]):
     name: str
-    email:EmailStr
-    phone:int
-    
+    phone: int
+
     class Config:
-        from_attributes =True
+        from_attributes = True

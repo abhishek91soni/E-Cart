@@ -2,15 +2,13 @@
 from .database import Base
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
+from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
 
-
-class User(Base):
+class User(SQLAlchemyBaseUserTable[int], Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True, nullable=False)
-    email = Column(String, unique=True, index=True, nullable=False)
-    hashed_password = Column(String, nullable=False)
-
+    phone = Column(Integer, nullable=True)
 
 class Products(Base):
     __tablename__ = "products"
