@@ -1,27 +1,25 @@
 from .users import BaseModel, Optional
-
+import uuid
 class CartCreate(BaseModel):
-    user_id: int
+    user_id: uuid.UUID
     product_id: int
     quantity: int
-    total_price: int
 
 
 class CartUpdate(BaseModel):
     quantity:Optional[int]=None
-    total_price:Optional[int]=None
 
 
 class CartDelete(BaseModel):
     id:int
-    user_id:int
+    user_id:uuid.UUID
     product_id:int
     quantity:int
     total_price:int
 
 class CartResponse(BaseModel):
     id:int
-    user_id:int
+    user_id:uuid.UUID
     product_id:int
     quantity:int
     total_price:int

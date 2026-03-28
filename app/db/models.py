@@ -1,12 +1,13 @@
-
+from datetime import datetime
 from .database import Base
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Uuid
 from sqlalchemy.orm import relationship
 from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
-
-class User(SQLAlchemyBaseUserTable[int], Base):
+import uuid 
+class User(SQLAlchemyBaseUserTable[uuid.UUID], Base):
     __tablename__ = "users"
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Uuid, primary_key=True, index=True, default=uuid.uuid4)
+
     name = Column(String, index=True, nullable=False)
     phone = Column(Integer, nullable=True)
 
@@ -19,25 +20,15 @@ class Products(Base):
     image_url = Column(String, nullable=False)
     rating = Column(Integer, nullable=False)
 
-    # One Product → many Wishlist rows, Cart rows, Order rows
-    products_wishlist = relationship("Wishlist", back_populates="product")
+    # One Product :> Cart rows, Order rows
     products_cart = relationship("Cart", back_populates="product")
     products_orders = relationship("Order", back_populates="product")
-
-
-class Wishlist(Base):
-    __tablename__ = "wishlist"
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
-    product_id = Column(Integer, ForeignKey("products.id"))
-
-    product = relationship("Products", back_populates="products_wishlist")
 
 
 class Cart(Base):
     __tablename__ = "cart"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
+    user_id = Column(Uuid, ForeignKey("users.id"))
     product_id = Column(Integer, ForeignKey("products.id"))
     quantity = Column(Integer, nullable=False)
     total_price = Column(Integer, nullable=False)
@@ -47,22 +38,28 @@ class Cart(Base):
 
 class Order(Base):
     __tablename__ = "orders"
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
+    id = Column(Uuid, primary_key=True, index=True, default=uuid.uuid4)
+    user_id = Column(Uuid, ForeignKey("users.id"))
     product_id = Column(Integer, ForeignKey("products.id"))
+    quantity = Column(Integer, nullable=False)
     total_price = Column(Integer, nullable=False)
-    date = Column(DateTime, nullable=False)
-    status = Column(String, nullable=False)
+    date = Column(DateTime, nullable=False, default=datetime.utcnow)
+    status = Column(String, nullable=False, default="Pending")
+    address_id = Column(Integer,ForeignKey("address.id"))
+
 
     product = relationship("Products", back_populates="products_orders")
-
+    address = relationship("Address", back_populates="orders")
 
 class Address(Base):
     __tablename__ = "address"
     id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"))
+    user_id = Column(Uuid, ForeignKey("users.id"))
     country = Column(String, nullable=False)
     state = Column(String, nullable=False)
     city = Column(String, nullable=False)
     pincode = Column(Integer, nullable=False)
     flat = Column(String, nullable=False)
+
+    orders= relationship("Order",back_populates="address")
+

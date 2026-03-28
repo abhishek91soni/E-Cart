@@ -1,5 +1,4 @@
-from pydantic import BaseModel
-from typing import  Optional
+from .users import BaseModel, Optional
 
 class ProductCreate(BaseModel):
     name: str

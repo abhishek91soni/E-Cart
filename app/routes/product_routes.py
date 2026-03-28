@@ -9,7 +9,7 @@ router = APIRouter(prefix="/products", tags=["Products"])
 
 @router.post("/", response_model=ProductResponse)
 async def create_product(product:ProductCreate,db:Session=Depends(get_db)):
-    db_product = Products(**product.dict())
+    db_product = Products(**product.model_dump())
     db.add(db_product)
     db.commit()
     db.refresh(db_product)
@@ -28,10 +28,9 @@ async def update_product(id:int,update:ProductUpdate,db:Session=Depends(get_db))
     product=db.query(Products).filter(Products.id==id).first()
     if not product:
         raise HTTPException(status_code=400, detail="Product not found")
-    for key,value in update.dict().items():
-        if value is not None:
-            setattr(product,key,value)
-        db.commit()
+    for key,value in update.model_dump(exclude_unset=True).items():
+        setattr(product,key,value)
+    db.commit()
     db.refresh(product)
     return product
 
@@ -43,4 +42,5 @@ async def delete_product(id:int,db:Session=Depends(get_db)):
     db.delete(product)
     db.commit()
     return {"message":"Product deleted successfully"}
+
 

@@ -1,19 +1,22 @@
 from .users import BaseModel, Optional
 from datetime import datetime
+import uuid 
 
 class OrderCreate(BaseModel):
-    user_id: int
+    user_id: uuid.UUID
     product_id: int
-    total_price: int
+    quantity: int
+    address_id: int
 
 
 class OrderResponse(BaseModel):
-    id: int
-    user_id: int
+    id: uuid.UUID
+    user_id: uuid.UUID
     product_id: int
     total_price: int
     date: datetime
     status: str
+
 
     class Config:
         from_attributes = True

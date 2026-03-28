@@ -1,15 +1,16 @@
 from typing import Optional
 from fastapi import Depends, Request
-from fastapi_users import BaseUserManager, FastAPIUsers, IntegerIDMixin
+from fastapi_users import BaseUserManager, FastAPIUsers, UUIDIDMixin
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, JWTStrategy
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
 from sqlalchemy.ext.asyncio import AsyncSession
 from .db.database import get_async_db
 from .db.models import User # Adjust if User model changes
-
+import uuid
 SECRET = "millionaire"
 
-class UserManager(IntegerIDMixin, BaseUserManager[User, int]):
+class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
+
     reset_password_token_secret = SECRET
     verification_token_secret = SECRET
 
@@ -34,7 +35,7 @@ auth_backend = AuthenticationBackend(
 )
 
 # 4. Create the main FastAPIUsers configured object
-fastapi_users = FastAPIUsers[User, int](
+fastapi_users = FastAPIUsers[User, uuid.UUID](
     get_user_manager,
     [auth_backend],
 )

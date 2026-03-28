@@ -1,8 +1,8 @@
-"""Add fastapi-users columns
+"""updated models
 
-Revision ID: 071546b1d5eb
-Revises: 460694c52448
-Create Date: 2026-03-22 04:17:36.005903
+Revision ID: a11cd30c3154
+Revises: 2a40940c4e83
+Create Date: 2026-03-29 02:15:04.052596
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '071546b1d5eb'
-down_revision: Union[str, None] = '460694c52448'
+revision: str = 'a11cd30c3154'
+down_revision: Union[str, None] = '2a40940c4e83'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
