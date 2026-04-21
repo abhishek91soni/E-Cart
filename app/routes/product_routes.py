@@ -1,46 +1,34 @@
-from fastapi import APIRouter,Depends, HTTPException 
-from ..db.schemas.product import ProductCreate, ProductUpdate,ProductResponse
-from typing import List
-from ..db.models import Products
-from ..db.database import get_db
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from typing import List
+
+from ..db.database import get_db
+from ..db.schemas.product import ProductCreate, ProductUpdate, ProductResponse
+from ..services.product import *
 
 router = APIRouter(prefix="/products", tags=["Products"])
 
+
 @router.post("/", response_model=ProductResponse)
-async def create_product(product:ProductCreate,db:Session=Depends(get_db)):
-    db_product = Products(**product.model_dump())
-    db.add(db_product)
-    db.commit()
-    db.refresh(db_product)
-    return db_product
+def create(product: ProductCreate, db: Session = Depends(get_db)):
+    return create_product(db, product)
 
-@router.get("/",response_model=List[ProductResponse])
-async def get_all_products(db:Session=Depends(get_db)):
-    return db.query(Products).all()
 
-@router.get("/{id}",response_model=ProductResponse)
-async def get_product_by_id(id:int,db:Session=Depends(get_db)):
-    return db.query(Products).filter(Products.id==id).first()
+@router.get("/", response_model=List[ProductResponse])
+def get_all(db: Session = Depends(get_db)):
+    return get_all_products(db)
 
-@router.put("/{id}",response_model=ProductResponse)
-async def update_product(id:int,update:ProductUpdate,db:Session=Depends(get_db)):
-    product=db.query(Products).filter(Products.id==id).first()
-    if not product:
-        raise HTTPException(status_code=400, detail="Product not found")
-    for key,value in update.model_dump(exclude_unset=True).items():
-        setattr(product,key,value)
-    db.commit()
-    db.refresh(product)
-    return product
+
+@router.get("/{id}", response_model=ProductResponse)
+def get_by_id(id: int, db: Session = Depends(get_db)):
+    return get_product_by_id(db, id)
+
+
+@router.put("/{id}", response_model=ProductResponse)
+def update(id: int, update: ProductUpdate, db: Session = Depends(get_db)):
+    return update_product(db, id, update)
+
 
 @router.delete("/{id}")
-async def delete_product(id:int,db:Session=Depends(get_db)):
-    product=db.query(Products).filter(Products.id==id).first()
-    if not product:
-        raise HTTPException(status_code=400, detail="Product not found")
-    db.delete(product)
-    db.commit()
-    return {"message":"Product deleted successfully"}
-
-
+def delete(id: int, db: Session = Depends(get_db)):
+    return delete_product(db, id)

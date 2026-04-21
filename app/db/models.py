@@ -3,21 +3,23 @@ from .database import Base
 from sqlalchemy import Column, Integer, String, ForeignKey, DateTime, Uuid
 from sqlalchemy.orm import relationship
 from fastapi_users_db_sqlalchemy import SQLAlchemyBaseUserTable
-import uuid 
+import uuid
+
 class User(SQLAlchemyBaseUserTable[uuid.UUID], Base):
     __tablename__ = "users"
     id = Column(Uuid, primary_key=True, index=True, default=uuid.uuid4)
-
+    email = Column(String,unique = True, index=True, nullable=False)
     name = Column(String, index=True, nullable=False)
-    phone = Column(Integer, nullable=True)
+    phone = Column(String, nullable=True)
+    hashed_password = Column(String, nullable=False)
 
 class Products(Base):
     __tablename__ = "products"
-    id = Column(Integer, primary_key=True, index=True)
+    id = Column(Integer, primary_key=True, index=True, )
     name = Column(String, index=True, nullable=False)
     description = Column(String, index=True, nullable=False)
     price = Column(Integer, nullable=False)
-    image_url = Column(String, nullable=False)
+    image_url = Column(String, nullable=False) 
     rating = Column(Integer, nullable=False)
 
     # One Product :> Cart rows, Order rows

@@ -1,12 +1,27 @@
-from fastapi import APIRouter
-from ..db.schemas.users import UserCreate, UserUpdate, UserRead
-from ..users import fastapi_users, auth_backend
+from fastapi import APIRouter, Depends
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.orm import Session
+from datetime import timedelta
 
-router = APIRouter()
+from ..db.database import get_db
+from ..db.schemas.users import UserCreate, UserResponse
+from ..services.users import create_user, authenticate_user
+from ..utils.jwt import create_access_token
 
-router.include_router(fastapi_users.get_auth_router(auth_backend), prefix="/auth/jwt", tags=["Auth"])
-router.include_router(fastapi_users.get_register_router(UserRead,UserCreate), prefix="/auth", tags=["Auth"])
-router.include_router(fastapi_users.get_reset_password_router(),prefix="/auth", tags=["Auth"])
-router.include_router(fastapi_users.get_verify_router(UserRead),prefix="/auth", tags=["Auth"])
-router.include_router(fastapi_users.get_users_router(UserRead, UserUpdate),prefix="/users", tags=["Users"])
+router = APIRouter(prefix="/user", tags=["Users"])
 
+@router.post("/register", response_model=UserResponse)
+def register(user: UserCreate, db: Session = Depends(get_db)):
+    return create_user(db, user)
+
+
+@router.post("/login")
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    user = authenticate_user(db, form_data.username, form_data.password)
+
+    token = create_access_token(
+        data={"sub": str(user.id)},
+        expires_delta=timedelta(minutes=30)
+    )
+
+    return {"access_token": token, "token_type": "bearer"}

@@ -1,72 +1,40 @@
-from fastapi import APIRouter,Depends,HTTPException
-from ..db.schemas.cart import CartCreate,CartUpdate,CartResponse
-from typing import List
-from ..db.models import Cart, Products,User
-router = APIRouter(prefix="/cart",tags=["cart"])
-from ..db.database import get_db
+from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+from typing import List
 
-@router.post("/",response_model=CartResponse)
-async def create_cart(cart:CartCreate,db:Session=Depends(get_db)):
+from ..db.schemas.cart import CartCreate, CartUpdate, CartResponse
+from ..services.cart import (
+    create_cart,
+    get_all_carts,
+    get_cart_by_id,
+    update_cart,
+    delete_cart
+)
+from ..db.database import get_db
 
-    user = db.query(User).filter(User.id == cart.user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="User does not exist")
-    
-    product = db.query(Products).filter(Products.id == cart.product_id).first() 
-    if not product:
-        raise HTTPException(status_code=404, detail="Product not found")
-    
-    total_price = product.price * cart.quantity
-    db_cart = Cart(
-        user_id=cart.user_id,
-        product_id=cart.product_id,
-        quantity=cart.quantity,
-        total_price=total_price
-    )
-    db.add(db_cart)
-    db.commit()
-    db.refresh(db_cart)
-    return db_cart
+router = APIRouter(prefix="/cart", tags=["cart"])
 
-@router.get("/",response_model=List[CartResponse])
-async def get_all_carts(db:Session=Depends(get_db)):
-    carts= db.query(Cart).all()
-    return carts
 
-@router.get("/{id}",response_model=CartResponse)
-async def get_cart_by_id(id:int,db:Session=Depends(get_db)):
-    cart=db.query(Cart).filter(Cart.id==id).first()
-    if not cart:
-        raise HTTPException(status_code=404,detail="Cart not found")
-    return cart
+@router.post("/", response_model=CartResponse)
+def create(cart: CartCreate, db: Session = Depends(get_db)):
+    return create_cart(db, cart)
 
-@router.put("/{id}",response_model=CartResponse)
-async def update_cart(id:int,cart:CartUpdate,db:Session=Depends(get_db)):
-    db_cart=db.query(Cart).filter(Cart.id==id).first()
-    if not db_cart:
-        raise HTTPException(status_code=404,detail="Cart not found")
-    
-    # Update fields from the request
-    for key,value in cart.model_dump(exclude_unset=True).items():
-        if key != "total_price": # We recalculate this
-            setattr(db_cart,key,value)
-    
-    # Recalculate total_price
-    product = db.query(Products).filter(Products.id == db_cart.product_id).first()
-    if product:
-        db_cart.total_price = product.price * db_cart.quantity
-    
-    db.commit()
-    db.refresh(db_cart)
-    return db_cart
+
+@router.get("/", response_model=List[CartResponse])
+def get_all(db: Session = Depends(get_db)):
+    return get_all_carts(db)
+
+
+@router.get("/{id}", response_model=CartResponse)
+def get_one(id: int, db: Session = Depends(get_db)):
+    return get_cart_by_id(db, id)
+
+
+@router.put("/{id}", response_model=CartResponse)
+def update(id: int, cart: CartUpdate, db: Session = Depends(get_db)):
+    return update_cart(db, id, cart)
 
 
 @router.delete("/{id}")
-async def delete_cart(id:int,db:Session=Depends(get_db)):
-    cart=db.query(Cart).filter(Cart.id==id).first()
-    if not cart:
-        raise HTTPException(status_code=404,detail="Cart not found")
-    db.delete(cart)
-    db.commit()
-    return {"message":"Cart item deleted successfully"}
+def delete(id: int, db: Session = Depends(get_db)):
+    return delete_cart(db, id)
